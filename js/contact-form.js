@@ -204,6 +204,12 @@ function initAudaciousContactForm() {
 
     try {
       const formData = buildFormData();
+      // Meetgegevens vóór het resetten vastleggen; geen persoonsgegevens naar GA4.
+      const leadInfo = {
+        form_name: 'offerteformulier',
+        aanvraag_type: form.querySelector('[name="aanvraag_type"]')?.value || '',
+        bijlagen: getSelectedFiles().length,
+      };
       if (widget || (await serverConfig)?.captcha) {
         setStatus('Beveiligingscontrole loopt...', 'idle');
         const token = await captchaToken();
@@ -213,6 +219,7 @@ function initAudaciousContactForm() {
       await postFormData(formData);
       resetFields();
       setStatus('Bedankt. Uw aanvraag en eventuele bijlage zijn verzonden naar Audacious.', 'success');
+      if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', leadInfo);
     } catch (error) {
       console.error('Audacious contactformulier:', error);
       setStatus(`Verzenden is niet gelukt. Foutmelding: ${String(error.message || 'onbekend').replace(/\.$/, '')}.`, 'error');
