@@ -71,7 +71,11 @@ jobs:
           test -f dist-apache/public_html/_form/.user.ini
           test -f dist-apache/public_html/404.html
           test -f dist-apache/public_html/html/index.html
-          grep -q 'G-8EHNBNNHQB' dist-apache/public_html/html/index.html
+          # GA4 en de lead-/klikmeting moeten op elke pagina staan.
+          zonder=$(grep -L "gtag('config', 'G-8EHNBNNHQB')" dist-apache/public_html/html/*.html dist-apache/public_html/pages/*.html dist-apache/public_html/404.html || true)
+          zonder="$zonder$(grep -L '/js/analytics.js' dist-apache/public_html/html/*.html dist-apache/public_html/pages/*.html dist-apache/public_html/404.html || true)"
+          if [ -n "$zonder" ]; then echo "::error::GA4-tag of analytics.js ontbreekt in: $zonder"; exit 1; fi
+          test -f dist-apache/public_html/js/analytics.js
           grep -q '<link rel="canonical" href="https://www.audacious.com/">' dist-apache/public_html/html/index.html
           if grep -rl 'audacious-website.vercel.app' dist-apache/public_html --include=*.html; then
             echo "::error::Er staat nog een vercel.app-adres in de HTML (canonical/og:url)."; exit 1

@@ -82,7 +82,7 @@ const paden = readFileSync(URLS, "utf8")
   .split(/\r?\n/)
   .map((r) => r.trim())
   .filter((r) => r.startsWith("/"));
-sectie(`Pagina's (${paden.length}) → 200, canonical naar ${CANONIEK}, geen noindex`);
+sectie(`Pagina's (${paden.length}) → 200, canonical naar ${CANONIEK}, geen noindex, GA4 aanwezig`);
 for (const pad of paden) {
   const r = curl(BASE + pad);
   if (r.status !== 200) {
@@ -92,6 +92,7 @@ for (const pad of paden) {
   const canonical = r.body.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   if (canonical !== undefined && canonical !== CANONIEK + pad) fout(`${pad}: canonical is ${canonical}`);
   else if (/<meta name="robots" content="[^"]*noindex/.test(r.body)) fout(`${pad}: heeft noindex in de HTML`);
+  else if (!r.body.includes("gtag('config', 'G-8EHNBNNHQB')") || !r.body.includes("/js/analytics.js")) fout(`${pad}: GA4-tag of analytics.js ontbreekt`);
   else ok();
 }
 
